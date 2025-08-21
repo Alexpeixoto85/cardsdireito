@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cards de Estudo - Direito Constitucional</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --text-color: #333;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 10px;
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: var(--secondary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            height: 200px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+        
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        .card-front {
+            background-color: var(--secondary-color);
+            color: white;
+            text-align: center;
+        }
+        
+        .card-back {
+            background-color: var(--light-color);
+            color: var(--text-color);
+            transform: rotateY(180deg);
+            overflow-y: auto;
+        }
+        
+        .card-number {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            color: white;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .card-question {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .card-answer {
+            font-size: 14px;
+        }
+        
+        /* Estilos para impressão em PDF */
+        @media print {
+            body, .pdf-page {
+                background: white !important;
+                width: 210mm;
+                height: 297mm;
+                margin: 0;
+                padding: 0;
+            }
+            
+            .no-print {
+                display: none !important;
+            }
+            
+            .cards-pdf-container {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                grid-template-rows: repeat(3, 1fr);
+                gap: 10mm;
+                width: 190mm;
+                height: 277mm;
+                padding: 10mm;
+                page-break-after: always;
+            }
+            
+            .pdf-card {
+                width: 85mm;
+                height: 80mm;
+                border: 1px solid #ccc;
+                border-radius: 5mm;
+                padding: 5mm;
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+            
+            .pdf-card-front {
+                background-color: #f0f0f0;
+                height: 100%;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                text-align: center;
+                border-radius: 5mm;
+                padding: 5mm;
+            }
+            
+            .pdf-card-back {
+                background-color: white;
+                height: 100%;
+                overflow: hidden;
+                border-radius: 5mm;
+                padding: 5mm;
+                font-size: 10pt;
+            }
+            
+            .pdf-card-number {
+                position: absolute;
+                top: 3mm;
+                right: 3mm;
+                background: #ccc;
+                color: black;
+                border-radius: 50%;
+                width: 6mm;
+                height: 6mm;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-weight: bold;
+                font-size: 10pt;
+            }
+            
+            .pdf-card-q {
+                font-weight: bold;
+                margin-bottom: 3mm;
+                font-size: 12pt;
+            }
+            
+            .pdf-card-a {
+                font-size: 10pt;
+            }
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Cards de Estudo - Direito Constitucional</h1>
+            <p>Perguntas e respostas sobre processo legislativo e formação das leis</p>
+        </header>
+        
+        <div class="actions no-print">
+            <button class="btn btn-primary" onclick="generatePDF()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M8.5 6.5a.5.5 0 0 0-1 0v3.793L6.354 9.146a.5.5 0 1 0-.708.708l2 2a.5.5 0 0 0 .708 0l2-2a.5.5 0 0 0-.708-.708L8.5 10.293V6.5z"/>
+                    <path d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2zM9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5v2z"/>
+                </svg>
+                Imprimir Cards em PDF (6 por folha)
+            </button>
+        </div>
+        
+        <div class="cards-container no-print">
+            <!-- Cards interativos -->
+            <div class="card" onclick="flipCard(this)">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <div class="card-number">1</div>
+                        <div class="card-question">Quem tem a autoria exclusiva para criar leis?</div>
+                        <p>(Clique para ver a resposta)</p>
+                    </div>
+                    <div class="card-back">
+                        <div class="card-answer">A lei é ato normativo de autoria exclusiva do Poder Legislativo, conforme definido pela Constituição Federal.</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card" onclick="flipCard(this)">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <div class="card-number">2</div>
+                        <div class="card-question">O que é inconstitucionalidade material?</div>
+                        <p>(Clique para ver a resposta)</p>
+                    </div>
+                    <div class="card-back">
+                        <div class="card-answer">É a violação direta de norma constitucional, ocorrendo quando o conteúdo do ato legislativo ou administrativo contraria a Constituição.</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card" onclick="flipCard(this)">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <div class="card-number">3</div>
+                        <div class="card-question">Como a lei pode ser complementada?</div>
+                        <p>(Clique para ver a resposta)</p>
+                    </div>
+                    <div class="card-back">
+                        <div class="card-answer">O sistema permite que a lei seja complementada por outro ato normativo de menor gradação, sem as formalidades da lei, como resoluções e portarias.</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card" onclick="flipCard(this)">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <div class="card-number">4</div>
+                        <div class="card-question">Como se classificam as leis no sistema brasileiro?</div>
+                        <p>(Clique para ver a resposta)</p>
+                    </div>
+                    <div class="card-back">
+                        <div class="card-answer">As leis se dividem em ordinária (ou geral) e especial. A lei geral estabelece regras de aplicação geral, enquanto a lei especial regula matérias específicas.</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card" onclick="flipCard(this)">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <div class="card-number">5</div>
+                        <div class="card-question">O Código de Defesa do Consumidor é lei ordinária ou especial?</div>
+                        <p>(Clique para ver a resposta)</p>
+                    </div>
+                    <div class="card-back">
+                        <div class="card-answer">Embora receba a nomenclatura de "código", o CDC é uma lei especial, pois regula matéria específica (relações de consumo) e afasta a aplicação da lei geral nesses casos.</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card" onclick="flipCard(this)">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <div class="card-number">6</div>
+                        <div class="card-question">Como são internalizados os tratados internacionais no Brasil?</div>
+                        <p>(Clique para ver a resposta)</p>
+                    </div>
+                    <div class="card-back">
+                        <div class="card-answer">Os tratados internacionais são celebrados pelo Presidente da República e depois internalizados por meio de decreto legislativo do Congresso Nacional, transformando-se em lei.</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card" onclick="flipCard(this)">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <div class="card-number">7</div>
+                        <div class="card-question">Qual o status dos tratados de direitos humanos no ordenamento brasileiro?</div>
+                        <p>(Clique para ver a resposta)</p>
+                    </div>
+                    <div class="card-back">
+                        <div class="card-answer">Os tratados internacionais de direitos humanos aprovados pelo Congresso Nacional em dois turnos, por três quintos dos votos, possuem status de emenda constitucional.</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card" onclick="flipCard(this)">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <div class="card-number">8</div>
+                        <div class="card-question">Qual a diferença no processo legislativo entre PEC e PL?</div>
+                        <p>(Clique para ver a resposta)</p>
+                    </div>
+                    <div class="card-back">
+                        <div class="card-answer">A PEC (Proposta de Emenda Constitucional) requer aprovação em dois turnos em ambas as casas do Congresso, por 3/5 dos votos, enquanto o PL (Projeto de Lei) segue o processo ordinário e requer sanção presidencial.</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card" onclick="flipCard(this)">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <div class="card-number">9</div>
+                        <div class="card-question">O que é vacatio legis?</div>
+                        <p>(Clique para ver a resposta)</p>
+                    </div>
+                    <div class="card-back">
+                        <div class="card-answer">É o período entre a publicação da lei e sua entrada em vigor, destinado a dar tempo para que a sociedade e o Estado se preparem para as novas regras.</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card" onclick="flipCard(this)">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <div class="card-number">10</div>
+                        <div class="card-question">O que são disposições transitórias em uma lei?</div>
+                        <p>(Clique para ver a resposta)</p>
+                    </div>
+                    <div class="card-back">
+                        <div class="card-answer">São regras que disciplinam a transição entre a legislação antiga e a nova, definindo como situações consolidadas serão tratadas após a entrada em vigor da nova lei.</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card" onclick="flipCard(this)">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <div class="card-number">11</div>
+                        <div class="card-question">O que é controle preventivo de constitucionalidade?</div>
+                        <p>(Clique para ver a resposta)</p>
+                    </div>
+                    <div class="card-back">
+                        <div class="card-answer">É a análise da constitucionalidade de um projeto de lei durante seu trâmite legislativo, realizado principalmente pela Comissão de Constituição e Justiça (CCJ).</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card" onclick="flipCard(this)">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <div class="card-number">12</div>
+                        <div class="card-question">Qual a diferença entre sanção e veto presidencial?</div>
+                        <p>(Clique para ver a resposta)</p>
+                    </div>
+                    <div class="card-back">
+                        <div class="card-answer">A sanção é a concordância do Presidente com o projeto aprovado pelo Congresso, tornando-o lei. O veto é a discordância, que pode ser total ou parcial, e deve ser fundamentada.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Container para PDF (inicialmente oculto) -->
+        <div id="pdf-container" style="display: none;"></div>
+        
+        <footer class="no-print">
+            <p>Cards de estudo baseados na transcrição de áudio revisada - Direito Constitucional</p>
+        </footer>
+    </div>
+
+    <script>
+        // Função para virar o card
+        function flipCard(card) {
+            card.classList.toggle('flipped');
+        }
+        
+        // Função para gerar o PDF com os cards
+        function generatePDF() {
+            // Criar container para o PDF
+            const pdfContainer = document.getElementById('pdf-container');
+            pdfContainer.innerHTML = '';
+            
+            // Agrupar cards em páginas de 6
+            const cardsPerPage = 6;
+            const totalCards = 12;
+            const totalPages = Math.ceil(totalCards / cardsPerPage);
+            
+            for (let page = 0; page < totalPages; page++) {
+                const pageDiv = document.createElement('div');
+                pageDiv.className = 'pdf-page';
+                pageDiv.style.pageBreakAfter = page < totalPages - 1 ? 'always' : 'auto';
+                
+                const cardsGrid = document.createElement('div');
+                cardsGrid.className = 'cards-pdf-container';
+                
+                const startIndex = page * cardsPerPage;
+                const endIndex = Math.min(startIndex + cardsPerPage, totalCards);
+                
+                for (let i = startIndex; i < endIndex; i++) {
+                    const cardData = getCardData(i + 1);
+                    if (cardData) {
+                        const cardDiv = document.createElement('div');
+                        cardDiv.className = 'pdf-card';
+                        
+                        const cardFront = document.createElement('div');
+                        cardFront.className = 'pdf-card-front';
+                        
+                        const cardNumber = document.createElement('div');
+                        cardNumber.className = 'pdf-card-number';
+                        cardNumber.textContent = i + 1;
+                        
+                        const cardQuestion = document.createElement('div');
+                        cardQuestion.className = 'pdf-card-q';
+                        cardQuestion.textContent = cardData.question;
+                        
+                        cardFront.appendChild(cardNumber);
+                        cardFront.appendChild(cardQuestion);
+                        
+                        const cardBack = document.createElement('div');
+                        cardBack.className = 'pdf-card-back';
+                        
+                        const cardAnswer = document.createElement('div');
+                        cardAnswer.className = 'pdf-card-a';
+                        cardAnswer.textContent = cardData.answer;
+                        
+                        cardBack.appendChild(cardAnswer);
+                        
+                        cardDiv.appendChild(cardFront);
+                        cardDiv.appendChild(cardBack);
+                        
+                        cardsGrid.appendChild(cardDiv);
+                    }
+                }
+                
+                pageDiv.appendChild(cardsGrid);
+                pdfContainer.appendChild(pageDiv);
+            }
+            
+            // Configurações do html2pdf
+            const opt = {
+                margin: 0,
+                filename: 'cards_estudo_direito_constitucional.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            
+            // Gerar e baixar o PDF
+            html2pdf().set(opt).from(pdfContainer).save();
+        }
+        
+        // Dados dos cards
+        function getCardData(number) {
+            const cards = {
+                1: {
+                    question: "Quem tem a autoria exclusiva para criar leis?",
+                    answer: "A lei é ato normativo de autoria exclusiva do Poder Legislativo, conforme definido pela Constituição Federal."
+                },
+                2: {
+                    question: "O que é inconstitucionalidade material?",
+                    answer: "É a violação direta de norma constitucional, ocorrendo quando o conteúdo do ato legislativo ou administrativo contraria a Constituição."
+                },
+                3: {
+                    question: "Como a lei pode ser complementada?",
+                    answer: "O sistema permite que a lei seja complementada por outro ato normativo de menor gradação, sem as formalidades da lei, como resoluções e portarias."
+                },
+                4: {
+                    question: "Como se classificam as leis no sistema brasileiro?",
+                    answer: "As leis se dividem em ordinária (ou geral) e especial. A lei geral estabelece regras de aplicação geral, enquanto a lei especial regula matérias específicas."
+                },
+                5: {
+                    question: "O Código de Defesa do Consumidor é lei ordinária ou especial?",
+                    answer: "Embora receba a nomenclatura de 'código', o CDC é uma lei especial, pois regula matéria específica (relações de consumo) e afasta a aplicação da lei geral nesses casos."
+                },
+                6: {
+                    question: "Como são internalizados os tratados internacionais no Brasil?",
+                    answer: "Os tratados internacionais são celebrados pelo Presidente da República e depois internalizados por meio de decreto legislativo do Congresso Nacional, transformando-se em lei."
+                },
+                7: {
+                    question: "Qual o status dos tratados de direitos humanos no ordenamento brasileiro?",
+                    answer: "Os tratados internacionais de direitos humanos aprovados pelo Congresso Nacional em dois turnos, por três quintos dos votos, possuem status de emenda constitucional."
+                },
+                8: {
+                    question: "Qual a diferença no processo legislativo entre PEC e PL?",
+                    answer: "A PEC (Proposta de Emenda Constitucional) requer aprovação em dois turnos em ambas as casas do Congresso, por 3/5 dos votos, enquanto o PL (Projeto de Lei) segue o processo ordinário e requer sanção presidencial."
+                },
+                9: {
+                    question: "O que é vacatio legis?",
+                    answer: "É o período entre a publicação da lei e sua entrada em vigor, destinado a dar tempo para que a sociedade e o Estado se preparem para as novas regras."
+                },
+                10: {
+                    question: "O que são disposições transitórias em uma lei?",
+                    answer: "São regras que disciplinam a transição entre a legislação antiga e a nova, definindo como situações consolidadas serão tratadas após a entrada em vigor da nova lei."
+                },
+                11: {
+                    question: "O que é controle preventivo de constitucionalidade?",
+                    answer: "É a análise da constitucionalidade de um projeto de lei durante seu trâmite legislativo, realizado principalmente pela Comissão de Constituição e Justiça (CCJ)."
+                },
+                12: {
+                    question: "Qual a diferença entre sanção e veto presidencial?",
+                    answer: "A sanção é a concordância do Presidente com o projeto aprovado pelo Congresso, tornando-o lei. O veto é a discordância, que pode ser total ou parcial, e deve ser fundamentada."
+                }
+            };
+            
+            return cards[number] || null;
+        }
+    </script>
+</body>
+</html>
